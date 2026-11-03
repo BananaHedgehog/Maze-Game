@@ -47,7 +47,7 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	// 20 columns (x axis) by 20 rows (y axis)
 	// X0   X1   X2   X3   X4   X5   X6   X7   X8   X9   X10  X11  X12  X13  X14  X15  X16  X17  X18  X19 
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y0
-	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', 'G', '.', '.', 'W' },	//Y1
+	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y1
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W' },	//Y2
 	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', '.', 'W', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y3
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W' },	//Y4
@@ -64,7 +64,7 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', 'W', '.', '.', '.', 'W', 'W' },	//Y15
 	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W' },	//Y16
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', '.', 'W', 'W', 'W', '.', 'W', 'W', '.', 'W' },	//Y17
-	{ 'W', 'P', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W' },	//Y18
+	{ 'W', '.', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W' },	//Y18
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y19
 };
 
@@ -72,15 +72,17 @@ void DrawMaze();
 Vector2 FindPlayer();
 Vector2 FindGoal();
 bool CanMoveThere(int, int);
-Vector2 NewGoal();
+Vector2 RandomPosition();
 
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 int main()
 {
 	srand(time(0));
-	Vector2 playerPos = FindPlayer();
-	Vector2 goalPos = FindGoal();
+	Vector2 playerPos = RandomPosition();
+	map[playerPos.y][playerPos.x] = 'P';
+	Vector2 goalPos = RandomPosition();
+	map[goalPos.y][goalPos.x] = 'G';
 	StartClock();
 	while (UpdateFramework())
 	{
@@ -130,7 +132,7 @@ int main()
 			cout << "You reached the goal in " << GetElapsedTime() << " seconds. Well done!" << endl;
 			StartClock();
 			//map[goalPos.y][goalPos.x] = '.';
-			goalPos = NewGoal();
+			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
 		}
 
@@ -206,17 +208,17 @@ bool CanMoveThere(int x, int y)
 	return true;
 }
 
-Vector2 NewGoal()
+Vector2 RandomPosition()
 {
-	Vector2 newGoalPos;
-	newGoalPos.x = rand() % kMazeColumnsX;
-	newGoalPos.y = rand() % kMazeRowsY;
-	if (map[newGoalPos.y][newGoalPos.x] == 'W' || map[newGoalPos.y][newGoalPos.x] == 'P')
+	Vector2 newPos;
+	newPos.x = rand() % kMazeColumnsX;
+	newPos.y = rand() % kMazeRowsY;
+	if (map[newPos.y][newPos.x] == '.')
 	{
-		NewGoal();
+		return newPos;
 	}
 	else
 	{
-		return newGoalPos;
+		RandomPosition();
 	}
 }
