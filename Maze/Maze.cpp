@@ -10,6 +10,12 @@
 #include "Framework.h"
 using namespace std;
 
+struct Vector2 
+{
+	int x = 0;
+	int y = 0;
+};
+
 // Screen dimensions
 int gScreenWidth{ 800 };
 int gScreenHeight{ 600 };
@@ -63,13 +69,56 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 };
 
 void DrawMaze();
-int cellHeightX = gScreenWidth / kMazeColumnsX;
-int cellHeightY = gScreenHeight / kMazeRowsY;
+Vector2 FindPlayer();
+bool CanMoveThere(int, int);
+
+Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 int main()
 {
+	Vector2 playerPos = FindPlayer();
 	while (UpdateFramework())
 	{
+		switch (GetLastKeyPressed())
+		{
+		case EKeyPressed::eNone:
+			break;
+		case EKeyPressed::eUp:
+			if (CanMoveThere(playerPos.x, playerPos.y - 1))
+			{
+				map[playerPos.y][playerPos.x] = '.';
+				playerPos.y -= 1;
+				map[playerPos.y][playerPos.x] = 'P';
+			}
+			break;
+		case EKeyPressed::eDown:
+			if (CanMoveThere(playerPos.x, playerPos.y + 1))
+			{
+				map[playerPos.y][playerPos.x] = '.';
+				playerPos.y += 1;
+				map[playerPos.y][playerPos.x] = 'P';
+			}
+			break;
+		case EKeyPressed::eLeft:
+			if (CanMoveThere(playerPos.x - 1, playerPos.y))
+			{
+				map[playerPos.y][playerPos.x] = '.';
+				playerPos.x -= 1;
+				map[playerPos.y][playerPos.x] = 'P';
+			}
+			break;
+		case EKeyPressed::eRight:
+			if (CanMoveThere(playerPos.x + 1, playerPos.y))
+			{
+				map[playerPos.y][playerPos.x] = '.';
+				playerPos.x += 1;
+				map[playerPos.y][playerPos.x] = 'P';
+			}
+			break;
+		default:
+			break;
+		}
+
 		DrawMaze();
 	}
 
@@ -100,7 +149,31 @@ void DrawMaze()
 				break;
 			}
 
-			DrawRectangle(x * cellHeightX, y * cellHeightY, cellHeightX, cellHeightY);
+			DrawRectangle(x * cellSize.x, y * cellSize.y, cellSize.x, cellSize.y);
 		}
 	}
+}
+
+Vector2 FindPlayer()
+{
+	for (int y = 0; y < kMazeRowsY; y++)
+	{
+		for (int x = 0; x < kMazeColumnsX; x++)
+		{
+			if (map[y][x] == 'P')
+			{
+				return Vector2{ x, y };
+			}
+		}
+	}
+	return Vector2{ 0,0 };
+}
+
+bool CanMoveThere(int x, int y)
+{
+	if (map[y][x] == 'W')
+	{
+		return false;
+	}
+	return true;
 }

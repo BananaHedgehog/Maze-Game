@@ -132,3 +132,8 @@ bool IsButtonPressed(EButton whichButton)
 
     return false;
 }
+
+EKeyPressed GetLastKeyPressed()
+{
+    return lastKeyPressed;
+}
