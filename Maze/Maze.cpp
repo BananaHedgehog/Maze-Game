@@ -76,11 +76,14 @@ Vector2 FindGoal();
 bool CanMoveThere(int, int);
 Vector2 RandomPosition();
 void AIMove();
+int RandomAvailableDirection(bool[4]);
 
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 Vector2 firePits[numOfFirePits];
 Vector2 aiPos;
+bool aiCanMoveThere[4];
+
 
 int main()
 {
@@ -261,7 +264,43 @@ Vector2 RandomPosition()
 
 void AIMove()
 {
-	int moveDir = rand() % 4;
+	bool aiCanMove = false;
+	for (size_t i = 0; i < 4; i++)
+	{
+		aiCanMoveThere[i] = false;
+	}
+
+	if (CanMoveThere(aiPos.x, aiPos.y - 1))
+	{
+		//up
+		aiCanMoveThere[0] = true;
+		aiCanMove = true;
+	}
+	if (CanMoveThere(aiPos.x, aiPos.y + 1))
+	{
+		//down
+		aiCanMoveThere[1] = true;
+		aiCanMove = true;
+	}
+	if (CanMoveThere(aiPos.x - 1, aiPos.y))
+	{
+		//left
+		aiCanMoveThere[2] = true;
+		aiCanMove = true;
+	}
+	if (CanMoveThere(aiPos.x + 1, aiPos.y))
+	{
+		//right
+		aiCanMoveThere[3] = true;
+		aiCanMove = true;
+	}
+
+	if (!aiCanMove)
+	{
+		return;
+	}
+
+	int moveDir = RandomAvailableDirection(aiCanMoveThere);
 	switch (moveDir)
 	{
 	case 0:
@@ -314,5 +353,18 @@ void AIMove()
 		break;
 	default:
 		break;
+	}
+}
+
+int RandomAvailableDirection(bool availableDirections[4])
+{
+	int randDir = rand() % 4;
+	if (availableDirections[randDir])
+	{
+		return randDir;
+	}
+	else
+	{
+		RandomAvailableDirection(availableDirections);
 	}
 }
