@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Maze/Maze.vcxproj" Id="2bc932ad-7637-452b-80c5-bf7850e98d0f" />
+</Solution>
