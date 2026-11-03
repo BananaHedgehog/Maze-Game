@@ -70,13 +70,18 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 
 void DrawMaze();
 Vector2 FindPlayer();
+Vector2 FindGoal();
 bool CanMoveThere(int, int);
+Vector2 NewGoal();
 
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 int main()
 {
+	srand(time(0));
 	Vector2 playerPos = FindPlayer();
+	Vector2 goalPos = FindGoal();
+	StartClock();
 	while (UpdateFramework())
 	{
 		switch (GetLastKeyPressed())
@@ -117,6 +122,16 @@ int main()
 			break;
 		default:
 			break;
+		}
+
+		if (playerPos.x == goalPos.x && playerPos.y == goalPos.y)
+		{
+			//win
+			cout << "You reached the goal in " << GetElapsedTime() << " seconds. Well done!" << endl;
+			StartClock();
+			//map[goalPos.y][goalPos.x] = '.';
+			goalPos = NewGoal();
+			map[goalPos.y][goalPos.x] = 'G';
 		}
 
 		DrawMaze();
@@ -166,7 +181,20 @@ Vector2 FindPlayer()
 			}
 		}
 	}
-	return Vector2{ 0,0 };
+}
+
+Vector2 FindGoal()
+{
+	for (int y = 0; y < kMazeRowsY; y++)
+	{
+		for (int x = 0; x < kMazeColumnsX; x++)
+		{
+			if (map[y][x] == 'G')
+			{
+				return Vector2{ x, y };
+			}
+		}
+	}
 }
 
 bool CanMoveThere(int x, int y)
@@ -176,4 +204,19 @@ bool CanMoveThere(int x, int y)
 		return false;
 	}
 	return true;
+}
+
+Vector2 NewGoal()
+{
+	Vector2 newGoalPos;
+	newGoalPos.x = rand() % kMazeColumnsX;
+	newGoalPos.y = rand() % kMazeRowsY;
+	if (map[newGoalPos.y][newGoalPos.x] == 'W' || map[newGoalPos.y][newGoalPos.x] == 'P')
+	{
+		NewGoal();
+	}
+	else
+	{
+		return newGoalPos;
+	}
 }
