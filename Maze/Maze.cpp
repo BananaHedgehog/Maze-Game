@@ -27,6 +27,8 @@ int gTimeDelayMS{ 100 };
 constexpr int kMazeColumnsX{ 20 };
 constexpr int kMazeRowsY{ 20 };
 
+const int numOfFirePits = 3;
+
 /*
 	2 Dimensional Arrays
 	You can think of these as being an array of arrays
@@ -73,19 +75,36 @@ Vector2 FindPlayer();
 Vector2 FindGoal();
 bool CanMoveThere(int, int);
 Vector2 RandomPosition();
+void AIMove();
 
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
+
+Vector2 firePits[numOfFirePits];
+Vector2 aiPos;
 
 int main()
 {
 	srand(time(0));
+	//random player and goal position
 	Vector2 playerPos = RandomPosition();
 	map[playerPos.y][playerPos.x] = 'P';
+
 	Vector2 goalPos = RandomPosition();
 	map[goalPos.y][goalPos.x] = 'G';
+
+	aiPos = RandomPosition();
+	map[aiPos.y][aiPos.x] = 'A';
+
+	//for (size_t i = 0; i < numOfFirePits; i++)
+	//{
+	//	firePits[i] = RandomPosition();
+	//	map[firePits[i].y][firePits[i].x] = 'F';
+	//}
+
 	StartClock();
 	while (UpdateFramework())
 	{
+		//get input and processes movement
 		switch (GetLastKeyPressed())
 		{
 		case EKeyPressed::eNone:
@@ -126,12 +145,23 @@ int main()
 			break;
 		}
 
+		//checks if player is at goal
 		if (playerPos.x == goalPos.x && playerPos.y == goalPos.y)
 		{
 			//win
 			cout << "You reached the goal in " << GetElapsedTime() << " seconds. Well done!" << endl;
 			StartClock();
-			//map[goalPos.y][goalPos.x] = '.';
+			//moves goal to new random position
+			goalPos = RandomPosition();
+			map[goalPos.y][goalPos.x] = 'G';
+		}
+
+		AIMove();
+		if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
+		{
+			cout << "The AI reached the goal in " << GetElapsedTime() << " seconds." << endl;
+			StartClock();
+			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
 		}
@@ -160,6 +190,12 @@ void DrawMaze()
 				ChangeColour(0, 0, 255, 255);
 				break;
 			case 'G':
+				ChangeColour(0, 255, 0, 255);
+				break;
+			case 'A':
+				ChangeColour(255, 0, 255, 255);
+				break;
+			case 'F':
 				ChangeColour(255, 0, 0, 255);
 				break;
 			default:
@@ -201,7 +237,7 @@ Vector2 FindGoal()
 
 bool CanMoveThere(int x, int y)
 {
-	if (map[y][x] == 'W')
+	if (map[y][x] == 'W' || map[y][x] == 'P' || map[y][x] == 'A')
 	{
 		return false;
 	}
@@ -220,5 +256,63 @@ Vector2 RandomPosition()
 	else
 	{
 		RandomPosition();
+	}
+}
+
+void AIMove()
+{
+	int moveDir = rand() % 4;
+	switch (moveDir)
+	{
+	case 0:
+		if (CanMoveThere(aiPos.x, aiPos.y - 1))
+		{
+			map[aiPos.y][aiPos.x] = '.';
+			aiPos.y -= 1;
+			map[aiPos.y][aiPos.x] = 'A';
+		}
+		else
+		{
+			AIMove();
+		}
+		break;
+	case 1:
+		if (CanMoveThere(aiPos.x, aiPos.y + 1))
+		{
+			map[aiPos.y][aiPos.x] = '.';
+			aiPos.y += 1;
+			map[aiPos.y][aiPos.x] = 'A';
+		}
+		else
+		{
+			AIMove();
+		}
+		break;
+	case 2:
+		if (CanMoveThere(aiPos.x - 1, aiPos.y))
+		{
+			map[aiPos.y][aiPos.x] = '.';
+			aiPos.x -= 1;
+			map[aiPos.y][aiPos.x] = 'A';
+		}
+		else
+		{
+			AIMove();
+		}
+		break;
+	case 3:
+		if (CanMoveThere(aiPos.x + 1, aiPos.y))
+		{
+			map[aiPos.y][aiPos.x] = '.';
+			aiPos.x += 1;
+			map[aiPos.y][aiPos.x] = 'A';
+		}
+		else
+		{
+			AIMove();
+		}
+		break;
+	default:
+		break;
 	}
 }
