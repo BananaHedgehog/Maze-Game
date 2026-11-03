@@ -62,15 +62,45 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y19
 };
 
+void DrawMaze();
+int cellHeightX = gScreenWidth / kMazeColumnsX;
+int cellHeightY = gScreenHeight / kMazeRowsY;
+
 int main()
 {
 	while (UpdateFramework())
 	{
-		for (size_t i = 0; i < length; i++)
-		{
-
-		}
+		DrawMaze();
 	}
 
 	return 0;
+}
+
+void DrawMaze()
+{
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0; x < kMazeColumnsX; x++)
+		{
+			switch (map[y][x])
+			{
+			case 'W':
+				ChangeColour(0, 0, 0, 255);
+				break;
+			case '.':
+				ChangeColour(255, 255, 255, 255);
+				break;
+			case 'P':
+				ChangeColour(0, 0, 255, 255);
+				break;
+			case 'G':
+				ChangeColour(255, 0, 0, 255);
+				break;
+			default:
+				break;
+			}
+
+			DrawRectangle(x * cellHeightX, y * cellHeightY, cellHeightX, cellHeightY);
+		}
+	}
 }
