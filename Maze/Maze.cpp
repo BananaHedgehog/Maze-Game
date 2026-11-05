@@ -78,12 +78,26 @@ Vector2 RandomPosition();
 void AIMove();
 int RandomAvailableDirection(bool[4]);
 
+void ResetAIMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
+{
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0; x < kMazeColumnsX; x++)
+		{
+			visitedCells[y][x] = false;
+		}
+	}
+}
+
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 Vector2 firePits[numOfFirePits];
+
+//ai
 Vector2 aiPos;
 bool aiCanMoveThere[4];
 int aiLastMoveDir;
+bool hasVisitedCell[kMazeRowsY][kMazeColumnsX];
 
 int main()
 {
@@ -167,6 +181,7 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
+			ResetAIMap(hasVisitedCell);
 		}
 
 		DrawMaze();
@@ -264,6 +279,13 @@ Vector2 RandomPosition()
 
 void AIMove()
 {
+	bool surroundingCells[4];
+	surroundingCells[0] = hasVisitedCell[aiPos.y - 1][aiPos.x];
+	surroundingCells[1] = hasVisitedCell[aiPos.y + 1][aiPos.x];
+	surroundingCells[2] = hasVisitedCell[aiPos.y][aiPos.x - 1];
+	surroundingCells[3] = hasVisitedCell[aiPos.y][aiPos.x + 1];
+
+	int availableDirections = 0;
 
 	for (size_t i = 0; i < 4; i++)
 	{
@@ -274,25 +296,64 @@ void AIMove()
 	{
 		//up
 		aiCanMoveThere[0] = true;
-
+		availableDirections++;
 	}
 	if (CanMoveThere(aiPos.x, aiPos.y + 1))
 	{
 		//down
 		aiCanMoveThere[1] = true;
-
+		availableDirections++;
 	}
 	if (CanMoveThere(aiPos.x - 1, aiPos.y))
 	{
 		//left
 		aiCanMoveThere[2] = true;
-
+		availableDirections++;
 	}
 	if (CanMoveThere(aiPos.x + 1, aiPos.y))
 	{
 		//right
 		aiCanMoveThere[3] = true;
+		availableDirections++;
+	}
+	//check what cells can be moved to
+	//check if all cells are true or false -> random direction move
+	//else random move between cells that are false
 
+	int allTrue = 0;
+	int allFalse = 0;
+	for (size_t i = 0; i < 4; i++)
+	{
+		if (aiCanMoveThere[i])
+		{
+			if (surroundingCells[i])
+			{
+				allTrue++;
+			}
+			else
+			{
+				allFalse++;
+			}
+		}
+	}
+
+	if (allTrue == availableDirections || allFalse == availableDirections)
+	{
+		//move in random available direction
+	}
+	else
+	{
+		//randomly pick between false directions
+		for (size_t i = 0; i < 4; i++)
+		{
+			if (aiCanMoveThere[i])
+			{
+				if (surroundingCells[i])
+				{
+					aiCanMoveThere[i] = false;
+				}
+			}
+		}
 	}
 
 	aiCanMoveThere[aiLastMoveDir] = false;
@@ -360,24 +421,28 @@ void AIMove()
 	{
 	case 0:
 		map[aiPos.y][aiPos.x] = '.';
+		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.y -= 1;
 		map[aiPos.y][aiPos.x] = 'A';
 		
 		break;
 	case 1:
 		map[aiPos.y][aiPos.x] = '.';
+		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.y += 1;
 		map[aiPos.y][aiPos.x] = 'A';
 
 		break;
 	case 2:
 		map[aiPos.y][aiPos.x] = '.';
+		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.x -= 1;
 		map[aiPos.y][aiPos.x] = 'A';
 
 		break;
 	case 3:
 		map[aiPos.y][aiPos.x] = '.';
+		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.x += 1;
 		map[aiPos.y][aiPos.x] = 'A';
 
@@ -408,3 +473,4 @@ int RandomAvailableDirection(bool availableDirections[4])
 		RandomAvailableDirection(availableDirections);
 	}
 }
+
