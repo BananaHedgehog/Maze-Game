@@ -83,7 +83,7 @@ Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY }
 Vector2 firePits[numOfFirePits];
 Vector2 aiPos;
 bool aiCanMoveThere[4];
-
+int aiLastMoveDir;
 
 int main()
 {
@@ -264,7 +264,7 @@ Vector2 RandomPosition()
 
 void AIMove()
 {
-	bool aiCanMove = false;
+
 	for (size_t i = 0; i < 4; i++)
 	{
 		aiCanMoveThere[i] = false;
@@ -274,85 +274,125 @@ void AIMove()
 	{
 		//up
 		aiCanMoveThere[0] = true;
-		aiCanMove = true;
+
 	}
 	if (CanMoveThere(aiPos.x, aiPos.y + 1))
 	{
 		//down
 		aiCanMoveThere[1] = true;
-		aiCanMove = true;
+
 	}
 	if (CanMoveThere(aiPos.x - 1, aiPos.y))
 	{
 		//left
 		aiCanMoveThere[2] = true;
-		aiCanMove = true;
+
 	}
 	if (CanMoveThere(aiPos.x + 1, aiPos.y))
 	{
 		//right
 		aiCanMoveThere[3] = true;
-		aiCanMove = true;
+
 	}
 
+	aiCanMoveThere[aiLastMoveDir] = false;
+
+	bool aiCanMove = false;
+	for (size_t i = 0; i < 4; i++)
+	{
+		if (aiCanMoveThere[i])
+		{
+			aiCanMove = true;
+		}
+	}
+	
 	if (!aiCanMove)
 	{
-		return;
+		switch (aiLastMoveDir)
+		{
+		case 0:
+			if (CanMoveThere(aiPos.x, aiPos.y - 1))
+			{
+				aiCanMoveThere[aiLastMoveDir] = true;
+			}
+			else
+			{
+				return;
+			}
+			break;
+		case 1:
+			if (CanMoveThere(aiPos.x, aiPos.y + 1))
+			{
+				aiCanMoveThere[aiLastMoveDir] = true;
+			}
+			else
+			{
+				return;
+			}
+			break;
+		case 2:
+			if (CanMoveThere(aiPos.x - 1, aiPos.y))
+			{
+				aiCanMoveThere[aiLastMoveDir] = true;
+			}
+			else
+			{
+				return;
+			}
+			break;
+		case 3:
+			if (CanMoveThere(aiPos.x + 1, aiPos.y))
+			{
+				aiCanMoveThere[aiLastMoveDir] = true;
+			}
+			else
+			{
+				return;
+			}
+			break;
+		default:
+			break;
+		}
 	}
 
 	int moveDir = RandomAvailableDirection(aiCanMoveThere);
 	switch (moveDir)
 	{
 	case 0:
-		if (CanMoveThere(aiPos.x, aiPos.y - 1))
-		{
-			map[aiPos.y][aiPos.x] = '.';
-			aiPos.y -= 1;
-			map[aiPos.y][aiPos.x] = 'A';
-		}
-		else
-		{
-			AIMove();
-		}
+		map[aiPos.y][aiPos.x] = '.';
+		aiPos.y -= 1;
+		map[aiPos.y][aiPos.x] = 'A';
+		
 		break;
 	case 1:
-		if (CanMoveThere(aiPos.x, aiPos.y + 1))
-		{
-			map[aiPos.y][aiPos.x] = '.';
-			aiPos.y += 1;
-			map[aiPos.y][aiPos.x] = 'A';
-		}
-		else
-		{
-			AIMove();
-		}
+		map[aiPos.y][aiPos.x] = '.';
+		aiPos.y += 1;
+		map[aiPos.y][aiPos.x] = 'A';
+
 		break;
 	case 2:
-		if (CanMoveThere(aiPos.x - 1, aiPos.y))
-		{
-			map[aiPos.y][aiPos.x] = '.';
-			aiPos.x -= 1;
-			map[aiPos.y][aiPos.x] = 'A';
-		}
-		else
-		{
-			AIMove();
-		}
+		map[aiPos.y][aiPos.x] = '.';
+		aiPos.x -= 1;
+		map[aiPos.y][aiPos.x] = 'A';
+
 		break;
 	case 3:
-		if (CanMoveThere(aiPos.x + 1, aiPos.y))
-		{
-			map[aiPos.y][aiPos.x] = '.';
-			aiPos.x += 1;
-			map[aiPos.y][aiPos.x] = 'A';
-		}
-		else
-		{
-			AIMove();
-		}
+		map[aiPos.y][aiPos.x] = '.';
+		aiPos.x += 1;
+		map[aiPos.y][aiPos.x] = 'A';
+
 		break;
 	default:
 		break;
+	}
+
+	if (moveDir % 2 == 0)
+	{
+		aiLastMoveDir = moveDir + 1;
+	}
+	else
+	{
+		aiLastMoveDir = moveDir - 1;
 	}
 }
 
