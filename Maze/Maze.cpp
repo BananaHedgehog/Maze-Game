@@ -171,6 +171,7 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
+			ResetAIMap(hasVisitedCell);
 		}
 
 		AIMove();
