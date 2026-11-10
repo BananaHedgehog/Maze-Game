@@ -98,10 +98,18 @@ Vector2 aiPos;
 bool aiCanMoveThere[4];
 int aiLastMoveDir;
 bool hasVisitedCell[kMazeRowsY][kMazeColumnsX];
+char aiMap[kMazeRowsY][kMazeColumnsX];
 
 int main()
 {
 	srand(time(0));
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0;  x < kMazeColumnsX;  x++)
+		{
+			aiMap[y][x] = map[y][x];
+		}
+	}
 	//random player and goal position
 	Vector2 playerPos = RandomPosition();
 	map[playerPos.y][playerPos.x] = 'P';
