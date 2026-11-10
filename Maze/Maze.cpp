@@ -100,7 +100,7 @@ Vector2 aiPos;
 bool aiCanMoveThere[4];
 int aiLastMoveDir;
 bool hasVisitedCell[kMazeRowsY][kMazeColumnsX];
-char aiMap[kMazeRowsY][kMazeColumnsX];
+char aiMap[kMazeRowsY][kMazeColumnsX]; //ai map works with no player
 
 int main()
 {
@@ -372,7 +372,7 @@ void AIMove()
 	}
 	if (availableDirections == 1)
 	{
-		replaceWithWall = true;
+		replaceWithWall = true; //having a player probably breaks this logic
 	}
 
 	aiCanMoveThere[aiLastMoveDir] = false;
