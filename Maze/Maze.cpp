@@ -73,12 +73,12 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 void DrawMaze();
 Vector2 FindPlayer();
 Vector2 FindGoal();
-bool CanMoveThere(int, int);
+bool CanMoveThere(int, int, char(&inputMap)[kMazeRowsY][kMazeColumnsX]);
 Vector2 RandomPosition();
 void AIMove();
 int RandomAvailableDirection(bool[4]);
 
-void ResetAIMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
+void ResetAICellsMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
 {
 	for (size_t y = 0; y < kMazeRowsY; y++)
 	{
@@ -88,6 +88,8 @@ void ResetAIMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
 		}
 	}
 }
+
+void ResetAIMap();
 
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
@@ -135,7 +137,7 @@ int main()
 		case EKeyPressed::eNone:
 			break;
 		case EKeyPressed::eUp:
-			if (CanMoveThere(playerPos.x, playerPos.y - 1))
+			if (CanMoveThere(playerPos.x, playerPos.y - 1, map))
 			{
 				map[playerPos.y][playerPos.x] = '.';
 				playerPos.y -= 1;
@@ -143,7 +145,7 @@ int main()
 			}
 			break;
 		case EKeyPressed::eDown:
-			if (CanMoveThere(playerPos.x, playerPos.y + 1))
+			if (CanMoveThere(playerPos.x, playerPos.y + 1, map))
 			{
 				map[playerPos.y][playerPos.x] = '.';
 				playerPos.y += 1;
@@ -151,7 +153,7 @@ int main()
 			}
 			break;
 		case EKeyPressed::eLeft:
-			if (CanMoveThere(playerPos.x - 1, playerPos.y))
+			if (CanMoveThere(playerPos.x - 1, playerPos.y, map))
 			{
 				map[playerPos.y][playerPos.x] = '.';
 				playerPos.x -= 1;
@@ -159,7 +161,7 @@ int main()
 			}
 			break;
 		case EKeyPressed::eRight:
-			if (CanMoveThere(playerPos.x + 1, playerPos.y))
+			if (CanMoveThere(playerPos.x + 1, playerPos.y, map))
 			{
 				map[playerPos.y][playerPos.x] = '.';
 				playerPos.x += 1;
@@ -179,7 +181,8 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
-			ResetAIMap(hasVisitedCell);
+			ResetAICellsMap(hasVisitedCell);
+			ResetAIMap();
 		}
 
 		AIMove();
@@ -190,7 +193,8 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
-			ResetAIMap(hasVisitedCell);
+			ResetAICellsMap(hasVisitedCell);
+			ResetAIMap();
 		}
 
 		DrawMaze();
@@ -262,9 +266,9 @@ Vector2 FindGoal()
 	}
 }
 
-bool CanMoveThere(int x, int y)
+bool CanMoveThere(int x, int y, char(&inputMap)[kMazeRowsY][kMazeColumnsX])
 {
-	if (map[y][x] == 'W' || map[y][x] == 'P' || map[y][x] == 'A')
+	if (inputMap[y][x] == 'W' || inputMap[y][x] == 'P' || inputMap[y][x] == 'A')
 	{
 		return false;
 	}
@@ -294,6 +298,8 @@ void AIMove()
 	surroundingCells[2] = hasVisitedCell[aiPos.y][aiPos.x - 1];
 	surroundingCells[3] = hasVisitedCell[aiPos.y][aiPos.x + 1];
 
+	bool replaceWithWall = false;
+
 	int availableDirections = 0;
 
 	for (size_t i = 0; i < 4; i++)
@@ -301,25 +307,25 @@ void AIMove()
 		aiCanMoveThere[i] = false;
 	}
 
-	if (CanMoveThere(aiPos.x, aiPos.y - 1))
+	if (CanMoveThere(aiPos.x, aiPos.y - 1, aiMap))
 	{
 		//up
 		aiCanMoveThere[0] = true;
 		availableDirections++;
 	}
-	if (CanMoveThere(aiPos.x, aiPos.y + 1))
+	if (CanMoveThere(aiPos.x, aiPos.y + 1, aiMap))
 	{
 		//down
 		aiCanMoveThere[1] = true;
 		availableDirections++;
 	}
-	if (CanMoveThere(aiPos.x - 1, aiPos.y))
+	if (CanMoveThere(aiPos.x - 1, aiPos.y, aiMap))
 	{
 		//left
 		aiCanMoveThere[2] = true;
 		availableDirections++;
 	}
-	if (CanMoveThere(aiPos.x + 1, aiPos.y))
+	if (CanMoveThere(aiPos.x + 1, aiPos.y, aiMap))
 	{
 		//right
 		aiCanMoveThere[3] = true;
@@ -364,6 +370,10 @@ void AIMove()
 			}
 		}
 	}
+	if (availableDirections == 1)
+	{
+		replaceWithWall = true;
+	}
 
 	aiCanMoveThere[aiLastMoveDir] = false;
 
@@ -381,7 +391,7 @@ void AIMove()
 		switch (aiLastMoveDir)
 		{
 		case 0:
-			if (CanMoveThere(aiPos.x, aiPos.y - 1))
+			if (CanMoveThere(aiPos.x, aiPos.y - 1, aiMap))
 			{
 				aiCanMoveThere[aiLastMoveDir] = true;
 			}
@@ -391,7 +401,7 @@ void AIMove()
 			}
 			break;
 		case 1:
-			if (CanMoveThere(aiPos.x, aiPos.y + 1))
+			if (CanMoveThere(aiPos.x, aiPos.y + 1, aiMap))
 			{
 				aiCanMoveThere[aiLastMoveDir] = true;
 			}
@@ -401,7 +411,7 @@ void AIMove()
 			}
 			break;
 		case 2:
-			if (CanMoveThere(aiPos.x - 1, aiPos.y))
+			if (CanMoveThere(aiPos.x - 1, aiPos.y, aiMap))
 			{
 				aiCanMoveThere[aiLastMoveDir] = true;
 			}
@@ -411,7 +421,7 @@ void AIMove()
 			}
 			break;
 		case 3:
-			if (CanMoveThere(aiPos.x + 1, aiPos.y))
+			if (CanMoveThere(aiPos.x + 1, aiPos.y, aiMap))
 			{
 				aiCanMoveThere[aiLastMoveDir] = true;
 			}
@@ -430,30 +440,38 @@ void AIMove()
 	{
 	case 0:
 		map[aiPos.y][aiPos.x] = '.';
+		aiMap[aiPos.y][aiPos.x] = replaceWithWall ? 'W' : '.';
 		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.y -= 1;
 		map[aiPos.y][aiPos.x] = 'A';
+		aiMap[aiPos.y][aiPos.x] = 'A';
 		
 		break;
 	case 1:
 		map[aiPos.y][aiPos.x] = '.';
+		aiMap[aiPos.y][aiPos.x] = replaceWithWall ? 'W' : '.';
 		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.y += 1;
 		map[aiPos.y][aiPos.x] = 'A';
+		aiMap[aiPos.y][aiPos.x] = 'A';
 
 		break;
 	case 2:
 		map[aiPos.y][aiPos.x] = '.';
+		aiMap[aiPos.y][aiPos.x] = replaceWithWall ? 'W' : '.';
 		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.x -= 1;
 		map[aiPos.y][aiPos.x] = 'A';
+		aiMap[aiPos.y][aiPos.x] = 'A';
 
 		break;
 	case 3:
 		map[aiPos.y][aiPos.x] = '.';
+		aiMap[aiPos.y][aiPos.x] = replaceWithWall ? 'W' : '.';
 		hasVisitedCell[aiPos.y][aiPos.x] = true;
 		aiPos.x += 1;
 		map[aiPos.y][aiPos.x] = 'A';
+		aiMap[aiPos.y][aiPos.x] = 'A';
 
 		break;
 	default:
@@ -483,3 +501,13 @@ int RandomAvailableDirection(bool availableDirections[4])
 	}
 }
 
+void ResetAIMap()
+{
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0; x < kMazeColumnsX; x++)
+		{
+			aiMap[y][x] = map[y][x];
+		}
+	}
+}
