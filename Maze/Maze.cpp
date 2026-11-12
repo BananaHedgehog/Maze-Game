@@ -56,10 +56,10 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y5
 	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', '.', '.', 'W' },	//Y6
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W' },	//Y7
-	{ 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', '.', '.', '.', '.', 'W' },	//Y8
+	{ 'W', '.', '.', 'K', '.', '.', '.', '.', 'P', '.', 'W', '.', '.', '.', 'W', '.', '.', '.', '.', 'W' },	//Y8
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W', 'W' },	//Y9
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W' },	//Y10
-	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y11
+	{ 'W', '.', 'C', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y11
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', '.', '.', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W' },	//Y12
 	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y13
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W' },	//Y14
@@ -77,6 +77,7 @@ bool CanMoveThere(int, int, char(&inputMap)[kMazeRowsY][kMazeColumnsX]);
 Vector2 RandomPosition();
 void AIMove();
 int RandomAvailableDirection(bool[4]);
+Vector2 FindChar(char);
 
 void ResetAICellsMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
 {
@@ -94,6 +95,8 @@ void ResetAIMap();
 Vector2 cellSize = { gScreenWidth / kMazeColumnsX , gScreenHeight / kMazeRowsY };
 
 Vector2 firePits[numOfFirePits];
+
+bool hasKey = false;
 
 //ai
 Vector2 aiPos;
@@ -113,14 +116,16 @@ int main()
 		}
 	}
 	//random player and goal position
-	Vector2 playerPos = RandomPosition();
+	Vector2 playerPos = FindPlayer();
 	map[playerPos.y][playerPos.x] = 'P';
 
 	Vector2 goalPos = RandomPosition();
 	map[goalPos.y][goalPos.x] = 'G';
 
-	aiPos = RandomPosition();
-	map[aiPos.y][aiPos.x] = 'A';
+	Vector2 keyPos = FindChar('K');
+
+	//aiPos = RandomPosition();
+	//map[aiPos.y][aiPos.x] = 'A';
 
 	//for (size_t i = 0; i < numOfFirePits; i++)
 	//{
@@ -181,21 +186,28 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
-			ResetAICellsMap(hasVisitedCell);
-			ResetAIMap();
+			//ResetAICellsMap(hasVisitedCell);
+			//ResetAIMap();
 		}
 
-		AIMove();
-		if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
+		if (playerPos.x == keyPos.x && playerPos.y == keyPos.y)
 		{
-			cout << "The AI reached the goal in " << GetElapsedTime() << " seconds." << endl;
-			StartClock();
-			//moves goal to new random position
-			goalPos = RandomPosition();
-			map[goalPos.y][goalPos.x] = 'G';
-			ResetAICellsMap(hasVisitedCell);
-			ResetAIMap();
+			//cout << "picked up key \n";
+			hasKey = true;
+			Vector2 door = FindChar('C');
+			map[door.y][door.x] = 'O';
 		}
+		//AIMove();
+		//if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
+		//{
+		//	cout << "The AI reached the goal in " << GetElapsedTime() << " seconds." << endl;
+		//	StartClock();
+		//	//moves goal to new random position
+		//	goalPos = RandomPosition();
+		//	map[goalPos.y][goalPos.x] = 'G';
+		//	ResetAICellsMap(hasVisitedCell);
+		//	ResetAIMap();
+		//}
 
 		DrawMaze();
 	}
@@ -228,6 +240,15 @@ void DrawMaze()
 				break;
 			case 'F':
 				ChangeColour(255, 0, 0, 255);
+				break;
+			case 'O':
+				ChangeColour(255, 255, 255, 255);
+				break;
+			case 'C':
+				ChangeColour(127, 127, 127, 255);
+				break;
+			case 'K':
+				ChangeColour(255, 255, 0, 255);
 				break;
 			default:
 				break;
@@ -266,9 +287,25 @@ Vector2 FindGoal()
 	}
 }
 
+Vector2 FindChar(char toFind)
+{
+	for (int y = 0; y < kMazeRowsY; y++)
+	{
+		for (int x = 0; x < kMazeColumnsX; x++)
+		{
+			if (map[y][x] == toFind)
+			{
+				//cout << x << y << endl;
+				return Vector2{ x, y };
+			}
+		}
+	}
+}
+
+
 bool CanMoveThere(int x, int y, char(&inputMap)[kMazeRowsY][kMazeColumnsX])
 {
-	if (inputMap[y][x] == 'W' || inputMap[y][x] == 'P' || inputMap[y][x] == 'A')
+	if (inputMap[y][x] == 'W' || inputMap[y][x] == 'P' || inputMap[y][x] == 'A' || inputMap[y][x] == 'C')
 	{
 		return false;
 	}
