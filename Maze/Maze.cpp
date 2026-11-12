@@ -16,6 +16,7 @@ struct Vector2
 	int y = 0;
 };
 
+
 // Screen dimensions
 int gScreenWidth{ 800 };
 int gScreenHeight{ 600 };
@@ -51,7 +52,7 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y0
 	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y1
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W' },	//Y2
-	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', '.', 'W', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y3
+	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', '.', 'W', 'W', '.', 'W', 'K', '.', '.', '.', 'W' },	//Y3
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W' },	//Y4
 	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y5
 	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', '.', '.', 'W' },	//Y6
@@ -59,15 +60,26 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', '.', '.', 'K', '.', '.', '.', '.', 'P', '.', 'W', '.', '.', '.', 'W', '.', '.', '.', '.', 'W' },	//Y8
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W', 'W' },	//Y9
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W' },	//Y10
-	{ 'W', '.', 'C', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y11
+	{ 'W', '.', 'C', '.', 'G', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y11
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', '.', '.', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W' },	//Y12
 	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y13
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W' },	//Y14
+	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', 'C', 'W', 'W', 'W', 'W' },	//Y14
 	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', 'W', '.', '.', '.', 'W', 'W' },	//Y15
 	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W' },	//Y16
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', '.', 'W', 'W', 'W', '.', 'W', 'W', '.', 'W' },	//Y17
 	{ 'W', '.', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W' },	//Y18
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y19
+};
+
+struct Key
+{
+	Vector2 position;
+	Vector2 doorToOpen;
+
+	void OpenDoor()
+	{
+		map[doorToOpen.y][doorToOpen.x] = 'O';
+	}
 };
 
 void DrawMaze();
@@ -78,6 +90,7 @@ Vector2 RandomPosition();
 void AIMove();
 int RandomAvailableDirection(bool[4]);
 Vector2 FindChar(char);
+vector<Vector2> FindAll(char);
 
 void ResetAICellsMap(bool(&visitedCells)[kMazeRowsY][kMazeColumnsX])
 {
@@ -119,10 +132,20 @@ int main()
 	Vector2 playerPos = FindPlayer();
 	map[playerPos.y][playerPos.x] = 'P';
 
-	Vector2 goalPos = RandomPosition();
+	Vector2 goalPos = FindGoal();
 	map[goalPos.y][goalPos.x] = 'G';
 
-	Vector2 keyPos = FindChar('K');
+	vector<Key> keys;
+	vector<Vector2> foundKeys = FindAll('K');
+	for (size_t i = 0; i < foundKeys.size(); i++)
+	{
+		Key newKey;
+		newKey.position = foundKeys[i];
+		keys.push_back(newKey);
+	}
+
+	keys[0].doorToOpen = Vector2{ 2, 11 };
+	keys[1].doorToOpen = Vector2{ 15, 14 };
 
 	//aiPos = RandomPosition();
 	//map[aiPos.y][aiPos.x] = 'A';
@@ -186,17 +209,22 @@ int main()
 			//moves goal to new random position
 			goalPos = RandomPosition();
 			map[goalPos.y][goalPos.x] = 'G';
+			break;
 			//ResetAICellsMap(hasVisitedCell);
 			//ResetAIMap();
 		}
 
-		if (playerPos.x == keyPos.x && playerPos.y == keyPos.y)
+		for (size_t i = 0; i < keys.size(); i++)
 		{
-			//cout << "picked up key \n";
-			hasKey = true;
-			Vector2 door = FindChar('C');
-			map[door.y][door.x] = 'O';
+			if (playerPos.x == keys[i].position.x && playerPos.y == keys[i].position.y)
+			{
+				cout << "picked up key\n";
+				keys[i].OpenDoor();
+				keys.erase(keys.begin() + i);
+			}
 		}
+		 
+		
 		//AIMove();
 		//if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
 		//{
@@ -302,6 +330,21 @@ Vector2 FindChar(char toFind)
 	}
 }
 
+vector<Vector2> FindAll(char toFind)
+{
+	vector<Vector2> found;
+	for (int y = 0; y < kMazeRowsY; y++)
+	{
+		for (int x = 0; x < kMazeColumnsX; x++)
+		{
+			if (map[y][x] == toFind)
+			{
+				found.push_back(Vector2{ x, y });
+			}
+		}
+	}
+	return found;
+}
 
 bool CanMoveThere(int x, int y, char(&inputMap)[kMazeRowsY][kMazeColumnsX])
 {
