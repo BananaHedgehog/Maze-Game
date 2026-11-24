@@ -6,6 +6,7 @@
 #include <vector>
 #include <time.h>
 #include <stdio.h>
+#include <fstream>
 
 #include "Framework.h"
 using namespace std;
@@ -102,8 +103,14 @@ int aiLastMoveDir;
 bool hasVisitedCell[kMazeRowsY][kMazeColumnsX];
 char aiMap[kMazeRowsY][kMazeColumnsX]; //ai map works with no player
 
+
+void SaveMaze(string);
+void LoadMaze(string);
+
+
 int main()
 {
+	SaveMaze("maze1.txt");
 	srand(time(0));
 	for (size_t y = 0; y < kMazeRowsY; y++)
 	{
@@ -119,15 +126,14 @@ int main()
 	Vector2 goalPos = RandomPosition();
 	map[goalPos.y][goalPos.x] = 'G';
 
-	aiPos = RandomPosition();
-	map[aiPos.y][aiPos.x] = 'A';
+	//aiPos = RandomPosition();
+	//map[aiPos.y][aiPos.x] = 'A';
 
 	//for (size_t i = 0; i < numOfFirePits; i++)
 	//{
 	//	firePits[i] = RandomPosition();
 	//	map[firePits[i].y][firePits[i].x] = 'F';
 	//}
-
 	StartClock();
 	while (UpdateFramework())
 	{
@@ -168,6 +174,36 @@ int main()
 				map[playerPos.y][playerPos.x] = 'P';
 			}
 			break;
+		case EKeyPressed::eSave:
+			{
+				ofstream file("SaveGame.txt");
+				file << playerPos.x << " " << playerPos.y << endl;
+				if (file.fail())
+				{
+					cerr << "could not open file for write" << endl;
+				}
+			}
+			break;
+		case EKeyPressed::eLoad:
+			{
+				ifstream file("SaveGame.txt");
+				if (!file.is_open())
+				{
+					cerr << "Cannot open file to read\n";
+				}
+				else
+				{
+					map[playerPos.y][playerPos.x] = '.';
+					file >> playerPos.x >> playerPos.y;
+					map[playerPos.y][playerPos.x] = 'P';
+
+				}
+
+				//LoadMaze("maze1.txt");
+				//playerPos = FindPlayer();
+				
+			}
+			break;
 		default:
 			break;
 		}
@@ -185,17 +221,17 @@ int main()
 			ResetAIMap();
 		}
 
-		AIMove();
-		if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
-		{
-			cout << "The AI reached the goal in " << GetElapsedTime() << " seconds." << endl;
-			StartClock();
-			//moves goal to new random position
-			goalPos = RandomPosition();
-			map[goalPos.y][goalPos.x] = 'G';
-			ResetAICellsMap(hasVisitedCell);
-			ResetAIMap();
-		}
+		//AIMove();
+		//if (aiPos.x == goalPos.x && aiPos.y == goalPos.y)
+		//{
+		//	cout << "The AI reached the goal in " << GetElapsedTime() << " seconds." << endl;
+		//	StartClock();
+		//	//moves goal to new random position
+		//	goalPos = RandomPosition();
+		//	map[goalPos.y][goalPos.x] = 'G';
+		//	ResetAICellsMap(hasVisitedCell);
+		//	ResetAIMap();
+		//}
 
 		DrawMaze();
 	}
@@ -508,6 +544,31 @@ void ResetAIMap()
 		for (size_t x = 0; x < kMazeColumnsX; x++)
 		{
 			aiMap[y][x] = map[y][x];
+		}
+	}
+}
+
+void SaveMaze(string filePath) 
+{
+	ofstream file(filePath);
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0; x < kMazeColumnsX; x++)
+		{
+			file << map[y][x] << " ";
+		}
+		file << endl;
+	}
+}
+
+void LoadMaze(string filePath)
+{
+	ifstream file(filePath);
+	for (size_t y = 0; y < kMazeRowsY; y++)
+	{
+		for (size_t x = 0; x < kMazeColumnsX; x++)
+		{
+			file >> map[y][x];
 		}
 	}
 }
