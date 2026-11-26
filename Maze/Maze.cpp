@@ -335,24 +335,24 @@ void AIMove()
 	//check if all cells are true or false -> random direction move
 	//else random move between cells that are false
 
-	int allTrue = 0;
-	int allFalse = 0;
+	int numOfTrue = 0;
+	int numOfFalse = 0;
 	for (size_t i = 0; i < 4; i++)
 	{
 		if (aiCanMoveThere[i])
 		{
 			if (surroundingCells[i])
 			{
-				allTrue++;
+				numOfTrue++;
 			}
 			else
 			{
-				allFalse++;
+				numOfFalse++;
 			}
 		}
 	}
 
-	if (allTrue == availableDirections || allFalse == availableDirections)
+	if (numOfTrue == availableDirections || numOfFalse == availableDirections)
 	{
 		//move in random available direction
 	}
