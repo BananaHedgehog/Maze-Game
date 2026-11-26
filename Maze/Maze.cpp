@@ -7,6 +7,7 @@
 #include <time.h>
 #include <stdio.h>
 #include <fstream>
+#include <string>
 
 #include "Framework.h"
 using namespace std;
@@ -112,8 +113,13 @@ void LoadMaze(string);
 
 int main()
 {
-	LoadMaze("maze2.txt");
+	int level = 1;
+	int numOfLevels = 3;
+	string filename = "maze" + to_string(level) + ".txt";
+	LoadMaze(filename);
 	//SaveMaze("maze1.txt");
+
+
 	srand(time(0));
 	for (size_t y = 0; y < kMazeRowsY; y++)
 	{
@@ -216,12 +222,25 @@ int main()
 		{
 			//win
 			cout << "You reached the goal in " << GetElapsedTime() << " seconds. Well done!" << endl;
-			StartClock();
-			//moves goal to new random position
-			goalPos = RandomPosition();
-			map[goalPos.y][goalPos.x] = 'G';
-			ResetAICellsMap(hasVisitedCell);
-			ResetAIMap();
+			if (level<numOfLevels)
+			{
+				level++;
+				filename = "maze" + to_string(level) + ".txt";
+				LoadMaze(filename);
+				StartClock();
+				//moves goal to new random position
+				goalPos = RandomPosition();
+				map[goalPos.y][goalPos.x] = 'G';
+				playerPos = RandomPosition();
+				map[playerPos.y][playerPos.x] = 'P';
+				ResetAICellsMap(hasVisitedCell);
+				ResetAIMap();
+			}
+			else
+			{
+				cout << "Well done you completed all the levels!" << endl;
+				break;
+			}
 		}
 
 		//AIMove();
