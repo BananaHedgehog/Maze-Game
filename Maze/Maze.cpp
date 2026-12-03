@@ -205,7 +205,6 @@ int main()
 					map[playerPos.y][playerPos.x] = '.';
 					file >> playerPos.x >> playerPos.y;
 					map[playerPos.y][playerPos.x] = 'P';
-
 				}
 
 				//LoadMaze("maze1.txt");
@@ -581,16 +580,27 @@ void SaveMaze(string filePath)
 		}
 		file << endl;
 	}
+	if (file.fail())
+	{
+		cerr << "failure during saving maze to " << filePath << endl;
+	}
 }
 
 void LoadMaze(string filePath)
 {
 	ifstream file(filePath);
-	for (size_t y = 0; y < kMazeRowsY; y++)
+	if (file.is_open())
 	{
-		for (size_t x = 0; x < kMazeColumnsX; x++)
+		for (size_t y = 0; y < kMazeRowsY; y++)
 		{
-			file >> map[y][x];
+			for (size_t x = 0; x < kMazeColumnsX; x++)
+			{
+				file >> map[y][x];
+			}
 		}
+	}
+	else
+	{
+		cerr << "could not open file " << filePath << " to load maze from\n";
 	}
 }
